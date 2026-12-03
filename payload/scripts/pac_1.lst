@@ -1,12 +1,24 @@
 # RyW CachyOS user-space dependencies (official repositories)
 # No GPU drivers, kernel packages, display manager, fonts, or CachyOS defaults.
 
+# AUR build prerequisites and tools needed by the installer
+base-devel
+git
+curl
+paru
+cmake
+pkgconf
+lua
+
 # Hyprland configuration and desktop shell dependencies
+awww
+hyprland
 hyprlock
 hypridle
+hyprpicker
 rofi
-swaync
 waybar
+swaync
 quickshell
 kitty
 polkit-gnome
@@ -21,20 +33,19 @@ xorg-xwayland
 grim
 slurp
 wl-clipboard
-hyprland
 
-# Audio controls and media integration (uses existing CachyOS PipeWire stack)
+# Audio controls and media integration (uses the existing CachyOS PipeWire stack)
 pamixer
 playerctl
 cava
 qt6-multimedia
-gst-plugin-pipewire
 
 # Device helpers used by the configuration (not drivers)
 brightnessctl
 udiskie
 udisks2
 upower
+bluez-utils
 
 # Terminal and command-line utilities used by the dotfiles
 fastfetch
@@ -48,13 +59,15 @@ jq
 imagemagick
 ffmpeg
 python
-python-pywal
 
 # Qt theming and audio plugins referenced by the existing setup
 qt6ct
 kvantum
 calf
 lsp-plugins-lv2
+
+# Flatpak application referenced by a keybind
+flatpak
 
 # Regular applications
 firefox
@@ -65,6 +78,9 @@ tumbler
 file-roller
 mpv
 imv
+pavucontrol
+wmctrl
+btop
 telegram-desktop
 discord
 steam

@@ -178,7 +178,7 @@ fi
 export HISTFILE ZSH_AUTOSUGGEST_STRATEGY
 
 # HyDE Package Manager
-PM_COMMAND=(hyde-shell pm)
+PM_COMMAND=(paru)
 
 # Optionally load user configuration // useful for customizing the shell without modifying the main file
 if [[ -f $HOME/.hyde.zshrc ]]; then
@@ -209,11 +209,11 @@ fi
 
 
 alias c='clear' \
-    in='${PM_COMMAND[@]} install' \
-    un='${PM_COMMAND[@]} remove' \
-    up='${PM_COMMAND[@]} upgrade' \
-    pl='${PM_COMMAND[@]} search installed' \
-    pa='${PM_COMMAND[@]} search all' \
+    in='paru -S' \
+    un='paru -Rns' \
+    up='paru -Syu' \
+    pl='paru -Q' \
+    pa='paru -Ss' \
     vc='code' \
     fastfetch='fastfetch --logo-type kitty' \
     ..='cd ..' \

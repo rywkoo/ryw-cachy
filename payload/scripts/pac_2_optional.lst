@@ -1,0 +1,3 @@
+# Optional extras. Failure here will not abort the desktop setup.
+# GloView is Hyprland-ABI-sensitive and may need rebuilding after Hyprland updates.
+gloview

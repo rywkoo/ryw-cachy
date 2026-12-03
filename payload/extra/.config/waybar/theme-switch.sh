@@ -18,9 +18,17 @@ mapfile -t THEMES < <(
     find "$THEME_DIR" -mindepth 1 -maxdepth 1 -type d -print |
         sort |
         while IFS= read -r dir; do
-            if [[ -f "$dir/config.jsonc" && -f "$dir/style.css" ]]; then
-                printf '%s\n' "$dir"
+            if [[ ! -f "$dir/config.jsonc" || ! -f "$dir/style.css" ]]; then
+                continue
             fi
+
+            # Some imported themes depend on Omarchy-specific scripts or apps
+            # that are intentionally not installed on CachyOS. Keep those themes
+            # in the archive, but do not offer broken entries in the switcher.
+            if grep -Eiq 'OMARCHY_PATH|omarchy-|waybar-module-pacman-updates|wttrbar|gpu-usage-waybar|alacritty|ghostty|impala|wiremix|nvtop|cliamp|xdg-terminal-exec|window_pill\.py|"cava"[[:space:]]*:' "$dir/config.jsonc"; then
+                continue
+            fi
+            printf '%s\n' "$dir"
         done
 )
 
@@ -62,6 +70,10 @@ fi
 
 # Select next or previous theme.
 COUNT=${#THEMES[@]}
+if (( COUNT == 1 )); then
+    echo "Only My Theme is currently marked CachyOS-compatible. The other archived themes use Omarchy-only commands or apps not installed by this bundle."
+    exit 0
+fi
 
 if [[ "$DIRECTION" == "next" ]]; then
     INDEX=$(( (INDEX + 1) % COUNT ))

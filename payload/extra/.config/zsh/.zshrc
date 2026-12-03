@@ -51,8 +51,15 @@ export EDITOR=code
 
 # unset -f command_not_found_handler # Uncomment to prevent searching for commands not found in package manager
 
-export PATH=$PATH:/home/ryuko/.spicetify
+[[ -d "$HOME/.spicetify" ]] && export PATH="$PATH:$HOME/.spicetify"
 
 ZSH_HIGHLIGHT_STYLES[command]='fg=green'
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red,underline'
 
+
+# Use CachyOS/Arch package manager commands through paru.
+alias in="paru -S"
+alias un="paru -Rns"
+alias up="paru -Syu"
+alias pl="paru -Q"
+alias pa="paru -Ss"

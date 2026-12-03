@@ -66,11 +66,11 @@ run_cmd() {
 		elif [[ $1 == '--hibernate' ]]; then
 			systemctl hibernate
 		elif [[ $1 == '--suspend' ]]; then
-			mpc -q pause
-			amixer set Master mute
+			playerctl pause 2>/dev/null || true
+			wpctl set-mute @DEFAULT_AUDIO_SINK@ 1 2>/dev/null || true
 			systemctl suspend
 		elif [[ $1 == '--logout' ]]; then
-			gnome-session-quit
+			hyprctl dispatch exit
 		elif [[ $1 == '--hyprlock' ]]; then
 			hyprlock
 		fi

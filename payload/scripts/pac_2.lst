@@ -1,4 +1,5 @@
-# RyW CachyOS AUR packages (installed through the user's existing paru)
-awww
+# Required AUR packages for RyW's user-space configuration.
+# The installer uses paru --noconfirm --skipreview; inspect PKGBUILDs before use.
 hyprshot
+python-pywal16
 visual-studio-code-bin

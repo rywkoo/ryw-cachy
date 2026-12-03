@@ -1,4 +1,3 @@
-```bash
 #!/bin/bash
 
 theme="$HOME/.config/rofi/network/network.rasi"
@@ -119,4 +118,3 @@ case "$choice" in
         notify "Wi-Fi Disabled"
         ;;
 esac
-```

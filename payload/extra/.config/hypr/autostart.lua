@@ -68,13 +68,9 @@ hl.on("hyprland.start", function()
     run("Polkit",
         "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
 
-    -- Remove unwanted applets after startup
-    run("Remove applets",
-        "sleep 10; killall -q nm-applet; killall -q blueman-applet")
-
-    -- Remove stale Rofi PID file
+    -- Remove stale Rofi PID file using the current session runtime directory.
     run("Remove stale Rofi PID",
-        "rm -f /run/user/1000/rofi.pid")
+        'rm -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rofi.pid"')
 
     -- Applications
     run("Kitty", "kitty")
@@ -82,8 +78,7 @@ hl.on("hyprland.start", function()
     run("Discord", "discord")
     run("Steam", "steam")
 
-    -- Hyprland plugins
-    run("Hyprland plugin reload", "hyprpm reload")
+    -- Plugins are loaded by the Lua plugins module when their .so exists.
 end)
 
 

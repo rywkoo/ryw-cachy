@@ -1,72 +1,61 @@
 #!/usr/bin/env bash
-# ─── Setup ──────────────────────────────────────────────────────────────────────
+set -Eeuo pipefail
+
 WALL_DIR="$HOME/Pictures/wallpaper"
-HYPR_CONF="$HOME/.config/hypr/appearance.conf"
 ROFI_IMAGE_DIR="$HOME/.config/rofi/image"
 ROFI_BG="$ROFI_IMAGE_DIR/background.jpg"
 HYPRLOCK_CONF="$HOME/.config/hypr/hyprlock.conf"
 HYPRLOCK_IMAGE="$HOME/.config/hypr/hyprlock/image/image.jpg"
 CAVA_CONFIG="$HOME/.config/cava/config"
 WAL_COLORS="$HOME/.cache/wal/colors.json"
-SDDM_BG_DIR="/usr/share/sddm/themes/RyW/Backgrounds"
-SDDM_BG_PATH="$SDDM_BG_DIR/background.jpg"
+GENERATOR="$HOME/.config/waybar/generate-wal-assets.py"
 
-# ─── Wallpaper Selection ────────────────────────────────────────────────────────
-# GUI mode: if a path was passed in (e.g. from the Python wallpaper manager),
-# use it directly. Otherwise, fall back to an interactive rofi picker.
-if [ -n "$1" ]; then
+if [[ -n "${1:-}" ]]; then
     WALLPAPER="$1"
 else
-    WALLPAPER_NAME=$(find "$WALL_DIR" -maxdepth 1 -type f \
-      \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) \
-      | sort \
-      | xargs -n1 basename \
-      | rofi -dmenu \
-      -theme "$HOME/.config/rofi/wallchange/network.rasi" \
-      -p "🎨 Select wallpaper")
-
-    [[ -z "$WALLPAPER_NAME" ]] && exit 0
-
+    command -v rofi >/dev/null 2>&1 || { echo 'rofi is required.' >&2; exit 1; }
+    mkdir -p "$WALL_DIR"
+    WALLPAPER_NAME="$(find "$WALL_DIR" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -printf '%f\n' | sort | rofi -dmenu -theme "$HOME/.config/rofi/wallchange/network.rasi" -p 'Select wallpaper')"
+    [[ -n "$WALLPAPER_NAME" ]] || exit 0
     WALLPAPER="$WALL_DIR/$WALLPAPER_NAME"
 fi
 
-# ─── Kill Waybar (restarted once, after the real reload) ────────────────────────
-pkill -x waybar
+[[ -f "$WALLPAPER" ]] || { printf 'Wallpaper not found: %s\n' "$WALLPAPER" >&2; exit 1; }
+for cmd in wal jq convert awww; do
+    command -v "$cmd" >/dev/null 2>&1 || { printf 'Required command is missing: %s\n' "$cmd" >&2; exit 1; }
+done
 
-# ─── Set Wallpaper ──────────────────────────────────────────────────────────────
-command -v awww >/dev/null 2>&1 || { echo "❌ swww not found"; exit 1; }
-
+# Ensure the compositor wallpaper daemon is available. It is started by Hyprland,
+# but this makes the picker resilient when invoked before its daemon is ready.
+if ! awww query >/dev/null 2>&1; then
+    command -v awww-daemon >/dev/null 2>&1 || { echo 'awww-daemon is missing.' >&2; exit 1; }
+    (awww-daemon >/dev/null 2>&1 &)
+    for _ in {1..50}; do
+        awww query >/dev/null 2>&1 && break
+        sleep 0.1
+    done
+fi
+awww query >/dev/null 2>&1 || { echo 'The awww daemon did not become ready.' >&2; exit 1; }
 awww img "$WALLPAPER" --transition-type grow --transition-pos 0.5,0.99
 
-# Copy wallpaper for SDDM (only this part needs root)
-if [ -f "$WALLPAPER" ]; then
-    if command -v sudo >/dev/null 2>&1; then
-        sudo mkdir -p "$SDDM_BG_DIR"
-        sudo cp "$WALLPAPER" "$SDDM_BG_PATH"
-        echo "✔ Copied wallpaper to $SDDM_BG_PATH"
-    else
-        echo "⚠️ sudo not available; skipping SDDM background update ($SDDM_BG_PATH)"
-    fi
+mkdir -p "$ROFI_IMAGE_DIR" "$(dirname "$HYPRLOCK_IMAGE")" "$HOME/.cache/wal"
+convert "$WALLPAPER" -resize '1920x1080^' -gravity center -crop '1920x700+0-100' +repage "$ROFI_BG"
+convert "$WALLPAPER" -resize '1920x1080^' -gravity center -crop '1920x1080+0+0' +repage "$HYPRLOCK_IMAGE"
+wal -i "$WALLPAPER" --saturate 0.8 -n
+[[ -s "$WAL_COLORS" ]] || { echo 'Pywal did not generate colors.json.' >&2; exit 1; }
+
+if [[ -x "$GENERATOR" ]]; then
+    "$GENERATOR" "$WAL_COLORS"
 fi
 
-# ─── Prepare Rofi Background Image ──────────────────────────────────────────────
-mkdir -p "$ROFI_IMAGE_DIR"
-convert "$WALLPAPER" -resize 1920x1080^ -gravity center -crop 1920x700+0-100 +repage "$ROFI_BG"
-
-# ─── Generate pywal Colors ──────────────────────────────────────────────────────
-wal -i "$WALLPAPER" --saturate 0.8 -n
-
-# ─── Reload GUI Components ──────────────────────────────────────────────────────
-pkill swaync 
-sleep 1
-
-# ─── Parse pywal Colors ─────────────────────────────────────────────────────────
-GRADIENT_COLORS=($(jq -r '.colors | [.color0, .color1, .color2, .color3, .color4, .color5, .color6, .color7] | .[]' "$WAL_COLORS"))
-FOREGROUND=$(jq -r '.special.foreground' "$WAL_COLORS")
-BACKGROUND=$(jq -r '.special.background' "$WAL_COLORS")
-
-# ─── Update Cava Config ─────────────────────────────────────────────────────────
-cat > "$CAVA_CONFIG" <<EOF
+# Update the Cava terminal configuration from the current Pywal palette.
+mapfile -t COLORS < <(jq -r '.colors | [.color0,.color1,.color2,.color3,.color4,.color5,.color6,.color7] | .[]' "$WAL_COLORS")
+BACKGROUND="$(jq -r '.special.background' "$WAL_COLORS")"
+FOREGROUND="$(jq -r '.special.foreground' "$WAL_COLORS")"
+if ((${#COLORS[@]} == 8)); then
+    cat > "$CAVA_CONFIG" <<EOF
 [general]
 framerate = 60
 autosens = 1
@@ -94,14 +83,7 @@ show_idle_bar_heads = 1
 background = "$BACKGROUND"
 foreground = "$FOREGROUND"
 gradient = 1
-gradient_color_1 = "${GRADIENT_COLORS[0]}"
-gradient_color_2 = "${GRADIENT_COLORS[1]}"
-gradient_color_3 = "${GRADIENT_COLORS[2]}"
-gradient_color_4 = "${GRADIENT_COLORS[3]}"
-gradient_color_5 = "${GRADIENT_COLORS[4]}"
-gradient_color_6 = "${GRADIENT_COLORS[5]}"
-gradient_color_7 = "${GRADIENT_COLORS[6]}"
-gradient_color_8 = "${GRADIENT_COLORS[7]}"
+$(for i in {0..7}; do printf 'gradient_color_%d = "%s"\n' "$((i+1))" "${COLORS[$i]}"; done)
 
 [smoothing]
 noise_reduction = 77
@@ -113,111 +95,14 @@ noise_reduction = 77
 4 = 1
 5 = 1
 EOF
+fi
 
-# ─── Update SDDM Theme Colors ───────────────────────────────────────────────────
-echo "Before sed (first 10 lines):"
-sudo head -n 10 /usr/share/sddm/themes/RyW/theme.conf
-
-sudo sed -i -E \
-  -e "s|^(HeaderTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(DateTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(TimeTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(FormBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[1]}\"|" \
-  -e "s|^(BackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[1]}\"|" \
-  -e "s|^(DimBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[1]}\"|" \
-  -e "s|^(LoginFieldBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[2]}\"|" \
-  -e "s|^(PasswordFieldBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[2]}\"|" \
-  -e "s|^(LoginFieldTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(PasswordFieldTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(UserIconColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(PasswordIconColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(PlaceholderTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(WarningColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(LoginButtonTextColor *= *).*$|\1\"${GRADIENT_COLORS[7]}\"|" \
-  -e "s|^(LoginButtonBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[5]}\"|" \
-  -e "s|^(SystemButtonsIconsColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(SessionButtonTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(VirtualKeyboardButtonTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(DropdownTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(DropdownSelectedBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[2]}\"|" \
-  -e "s|^(DropdownBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[1]}\"|" \
-  -e "s|^(HighlightTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(HighlightBackgroundColor *= *).*$|\1\"${GRADIENT_COLORS[2]}\"|" \
-  -e "s|^(HighlightBorderColor *= *).*$|\1\"transparent\"|" \
-  -e "s|^(HoverUserIconColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(HoverPasswordIconColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(HoverSystemButtonsIconsColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(HoverSessionButtonTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  -e "s|^(HoverVirtualKeyboardButtonTextColor *= *).*$|\1\"${GRADIENT_COLORS[4]}\"|" \
-  /usr/share/sddm/themes/RyW/theme.conf
-
-echo "After sed (first 10 lines):"
-sudo head -n 10 /usr/share/sddm/themes/RyW/theme.conf
-
-notify-send "🎨 SDDM Theme Updated" "Colors synced with wallpaper and SDDM restarted."
-
-# ─── Update Hyprlock Wallpaper and Colors ─────────────────────────
-mkdir -p "$(dirname "$HYPRLOCK_IMAGE")"
-convert "$WALLPAPER" -resize 1920x1080\! -gravity center -crop 1920x1080+0+0 +repage "$HYPRLOCK_IMAGE"
-
-hex_to_rgba() {
-    local hex=${1#"#"}
-    local alpha=${2:-1}
-    local r=$((16#${hex:0:2}))
-    local g=$((16#${hex:2:2}))
-    local b=$((16#${hex:4:2}))
-    echo "rgba($r, $g, $b, $alpha)"
-}
-
-outer_rgba=$(hex_to_rgba "$BACKGROUND" 0.0)
-inner_rgba=$(hex_to_rgba "$BACKGROUND" 0.36)
-font_rgba=$(hex_to_rgba "$FOREGROUND" 0.9)
-check_rgba=$(hex_to_rgba "${GRADIENT_COLORS[2]}" 1.0)
-placeholder_hex="${FOREGROUND}"
-
-awk -v newpath="$HYPRLOCK_IMAGE" '
-  BEGIN { in_block=0 }
-  /^background *{/ { in_block=1 }
-  /^}/ { if(in_block) in_block=0 }
-  {
-    if(in_block && $1=="path" && $2=="=") {
-      print "    path = " newpath
-    } else {
-      print $0
-    }
-  }
-' "$HYPRLOCK_CONF" > "${HYPRLOCK_CONF}.tmp"
-
-cat "${HYPRLOCK_CONF}.tmp" > "$HYPRLOCK_CONF"
-rm "${HYPRLOCK_CONF}.tmp"
-
-sed -i "s/^\s*outer_color = .*/    outer_color = $outer_rgba/" "$HYPRLOCK_CONF"
-sed -i "s/^\s*inner_color = .*/    inner_color = $inner_rgba/" "$HYPRLOCK_CONF"
-sed -i "s/^\s*font_color = .*/    font_color = $font_rgba/" "$HYPRLOCK_CONF"
-sed -i "s/^\s*check_color = .*/    check_color = $check_rgba/" "$HYPRLOCK_CONF"
-sed -i -E "s|^\s*placeholder_text\s*=.*|    placeholder_text = <b><span foreground=\"#$placeholder_hex\">password...</span></b>|" "$HYPRLOCK_CONF"
-
-pkill -SIGUSR1 cava
-
-# ─── Update Hyprland Borders (LAST STEP = the one and only reload) ──────────────
-# Hyprland's auto-reload fires when this file is written. No `hyprctl reload`.
-c1="${GRADIENT_COLORS[1]:1}ee"
-c3="${GRADIENT_COLORS[3]:1}ee"
-c4="${GRADIENT_COLORS[4]:1}aa"
-c2="${GRADIENT_COLORS[2]:1}aa"
-
-sed -i \
-  -e "s/^col\.active_border = .*/col.active_border = rgba($c1) rgba($c3) 45deg/" \
-  -e "s/^col\.inactive_border = .*/col.inactive_border = rgba($c4) rgba($c2) 45deg/" \
-  "$HYPR_CONF"
-
-# ─── Bring Waybar and swaync back after the reload has settled ──────────────────
-sleep 2
-
-# If your Hyprland config uses `exec = waybar`, the reload already restarted it.
-pgrep -x waybar >/dev/null || (setsid waybar >/dev/null 2>&1 &)
-
-swaync &
-
-# ─── Notify ──────────────────────────────────────
-notify-send "✅ Wallpaper Applied" "$(basename "$WALLPAPER") - All components synced (Hyprland, Hyprlock, SDDM, Cava)."
+# Reload Lua settings so the generated border palette is applied; restart user UI processes.
+if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    hyprctl reload >/dev/null 2>&1 || true
+fi
+pkill -x waybar 2>/dev/null || true
+(waybar >/dev/null 2>&1 &)
+pkill -x swaync 2>/dev/null || true
+(swaync >/dev/null 2>&1 &)
+notify-send 'Wallpaper applied' "$(basename "$WALLPAPER")" 2>/dev/null || true

@@ -18,7 +18,7 @@ if [[ $- == *i* ]]; then
 
     fi
 fi
-(cat ~/.cache/wal/sequences &)
+[[ -r "$HOME/.cache/wal/sequences" ]] && (cat "$HOME/.cache/wal/sequences" &)
 #  Plugins 
 # manually add your oh-my-zsh plugins here
 plugins=(

@@ -1,12 +1,27 @@
--- Appearance and layout settings converted from appearance.conf.
+-- Appearance and layout settings for Hyprland 0.57+.
+local home = os.getenv("HOME") or ""
+local palettePath = home .. "/.cache/wal/hypr-colors.lua"
+local palette = nil
+local paletteFile = io.open(palettePath, "r")
+if paletteFile then
+    paletteFile:close()
+    local ok, value = pcall(dofile, palettePath)
+    if ok and type(value) == "table" then palette = value end
+end
+
+local active1 = palette and palette.active1 or "rgba(004ac1ee)"
+local active2 = palette and palette.active2 or "rgba(0246ffee)"
+local inactive1 = palette and palette.inactive1 or "rgba(8c47feaa)"
+local inactive2 = palette and palette.inactive2 or "rgba(0067f3aa)"
+
 hl.config({
     general = {
         gaps_in = 3,
         gaps_out = 5,
         border_size = 2,
         col = {
-            active_border = { colors = { "rgba(004ac1ee)", "rgba(0246ffee)" }, angle = 45 },
-            inactive_border = { colors = { "rgba(8c47feaa)", "rgba(0067f3aa)" }, angle = 45 },
+            active_border = { colors = { active1, active2 }, angle = 45 },
+            inactive_border = { colors = { inactive1, inactive2 }, angle = 45 },
         },
         resize_on_border = false,
         allow_tearing = false,

@@ -35,7 +35,13 @@ hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 -- WINDOW SWITCHING
 ------------------------------------------------
 
-hl.bind("SUPER + TAB", hl.plugin.gloview.allworkspaces)
+local gloview = hl.plugin and hl.plugin.gloview
+if gloview and gloview.allworkspaces then
+    hl.bind("SUPER + TAB", gloview.allworkspaces)
+else
+    -- Fallback keeps window switching available if the optional plugin fails.
+    hl.bind("SUPER + TAB", hl.dsp.exec_cmd("~/.config/hypr/scripts/window-switcher.sh"))
+end
 
 ------------------------------------------------
 -- WORKSPACES

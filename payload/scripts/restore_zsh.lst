@@ -1,4 +1,2 @@
-# Additional Zsh plugins to install automatically.
-# zsh-syntax-highlighting, zsh-autosuggestions and zsh-256color
-# are installed explicitly by inst_shl.sh.
-https://github.com/romkatv/powerlevel10k.git
+# Additional Oh My Zsh plugin repositories.
+# Core plugins zsh-syntax-highlighting and zsh-autosuggestions are installed separately.

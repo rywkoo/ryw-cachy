@@ -26,8 +26,8 @@ if [[ "$MODE" == "home" ]]; then
     # Optional
     pkill hypridle 2>/dev/null
 
-    # Pause notifications (dunst)
-    pkill -SIGUSR1 dunst 2>/dev/null
+    # Pause notifications (SwayNC)
+    swaync-client --pause 2>/dev/null || true
 
     notify-send "Hyprland" "Game Mode Enabled"
 
@@ -50,7 +50,7 @@ else
     pgrep hypridle >/dev/null || hypridle &
 
     # Resume notifications
-    pkill -SIGUSR2 dunst 2>/dev/null
+    swaync-client --resume 2>/dev/null || true
 
     notify-send "Hyprland" "Home Mode Enabled"
 

@@ -1,0 +1,38 @@
+[general]
+framerate = 60
+autosens = 1
+sensitivity = 100
+bars = 0
+bar_width = 2
+bar_spacing = 1
+lower_cutoff_freq = 50
+higher_cutoff_freq = 10000
+sleep_timer = 0
+
+[input]
+method = pulse
+source = auto
+
+[output]
+method = noncurses
+channels = stereo
+orientation = bottom
+synchronized_sync = 1
+xaxis = none
+show_idle_bar_heads = 1
+
+[color]
+background = "#001340"
+foreground = "#c4c6ca"
+gradient = 1
+gradient_color_1 = "#001340"
+gradient_color_2 = "#f38c58"
+gradient_color_3 = "#ffb280"
+gradient_color_4 = "#ffbc93"
+gradient_color_5 = "#6c95ff"
+gradient_color_6 = "#80c6ff"
+gradient_color_7 = "#90c8fe"
+gradient_color_8 = "#c4c6ca"
+
+[smoothing]
+noise_reduction = 77

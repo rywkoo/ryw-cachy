@@ -1,0 +1,351 @@
+@import "wal.css";
+
+/* Base styles */
+* {
+    border: none;
+    font-size: 12px;
+    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono NF";
+    min-height: 25px;
+}
+
+/* Waybar window */
+window#waybar {
+  background: @transparent;
+  margin: 5px;
+  margin-top: 4px
+}
+
+#workspaces button {
+    color: @color6;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+#workspaces button.empty {
+    color: @foreground;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+/* Simple hover effect */
+#workspaces button:hover {
+  color: @color1;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+/* Remove focus outline */
+#workspaces button:focus {
+  color: @color6;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+#workspaces button:active {
+  color: @color6;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+/* Logo */
+#custom-logo {
+  padding: 0 10px;
+}
+
+/* Module containers */
+.modules-right,
+.modules-center,
+.modules-left {
+
+  background: transparent; /* dark background */
+}
+
+/* Rounded corners for containers */
+.modules-right {
+    margin-top: 4px;
+  margin-right: 4px;
+  padding-left: 5px;
+  border-radius: 25px 25px 25px 25px;
+}
+
+.modules-center {
+  margin-top: 4px;
+  padding: 0 15px;
+  border-radius: 25px 25px 25px 25px;
+}
+
+.modules-left {
+    margin-top: 4px;
+  margin-left: 4px;
+  padding-right: 10px;
+  border-radius: 25px 25px 25px 25px;
+}
+
+#workspaces {
+  min-width: 15px;
+  padding: 0px 20px;
+  background: @background;
+  border-radius: 20px;
+}
+
+
+#bluetooth
+{
+  margin-left: 5px;
+}
+
+#network, 
+#bluetooth
+{
+  padding: 0px 20px;
+  background: @background;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+}
+
+#notifications,
+#wallpaper {
+  min-width: 15px;
+  padding: 0;
+  background: @background;
+  border-radius: 20px;
+  color: @color6;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+#notifications:hover,
+#wallpaper:hover {
+  background: @color6;
+  color: @background;
+}
+
+#custom-notifications,
+#custom-wallpaper {
+  padding: 0px 20px;
+  background: none;
+  color: inherit;
+}
+
+#tray
+{
+  min-width: 15px;
+  padding: 0px 20px;
+  margin-right: -20px;
+  background: @background;
+  border-radius: 20px 0px 0px 20px;
+  transition: all 0.2s ease;
+  color: @color6;
+}
+
+#custom-tray-icon {
+  padding: 0px 20px;
+  background: @background;
+  border-radius: 20px;
+  color: @color6;
+  transition: all 1.2s ease;
+}
+
+/* Matches whenever the mouse is over the icon OR the expanded tray */
+#tray-drawer:hover #custom-tray-icon {
+  border-radius: 0px 20px 20px 0px;
+  transition: all 0s ease;
+}
+
+
+#custom-logout
+{
+  padding: 0px 20px;
+  background: @background;
+  border-radius: 20px 0px 0px 20px;
+  transition: all 0.2s ease;
+  color: @color6;
+}
+
+#battery
+{
+  padding: 0px 20px;
+  margin-left: -20px;
+  background: @background;
+  border-radius: 0px 20px 20px 0px;
+  transition: all 0.2s ease;
+  color: @color6;
+}
+
+#network:hover, 
+#bluetooth:hover,
+#custom-logout:hover {
+  background: @color6;
+  color: @background;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+
+#player {
+  background: @background;
+  color: @color6;
+  padding-left: 15px;
+  border-radius: 20px;
+  margin: 0 4px;
+}
+
+#mpris {
+  padding: 0 3px;
+}
+
+#cava {
+  padding: 0px 10px;
+
+}
+
+#custom-volume {
+  padding-right: 15px;
+  padding-left: 10px;
+}
+
+#custom-volume:hover {
+  padding: 0px 20px;
+  background: @background;
+  border-radius: 20px 0px 0px 20px;
+  border-color: @color6;
+  border-width: 2px;
+  border-style: solid;
+  transition: all 0.5s ease;
+}
+
+#pulseaudio-slider {
+  padding: 0px 5px;
+  background: @background;
+  border-radius: 0px 20px 20px 0px;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+/* Volume slider container */
+
+/* Slider background */
+#pulseaudio-slider trough {
+    min-width: 100px;
+    min-height: 6px;
+    border-radius: 20px;
+    background: alpha(@color6, 0.25);
+}
+
+/* Filled portion */
+#pulseaudio-slider highlight {
+    background: @color6;
+    border-radius: 20px;
+}
+
+/* Hide slider handle */
+#pulseaudio-slider slider {
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+#clock {
+  min-width: 15px;
+  padding: 0px 20px;
+  background: @color6;
+  border-radius: 20px;
+  color: @background;
+}
+
+/* Modules padding */
+#battery,
+#custom-clipboard,
+#custom-colorpicker,
+#custom-powerDraw,
+#bluetooth,
+#pulseaudio,
+#network,
+#disk,
+#memory,
+#backlight,
+#cpu,
+#temperature,
+#custom-weather,
+#idle_inhibitor,
+#jack,
+#tray,
+#window,
+#clock,
+#custom-swaync,
+#custom-logout {
+
+}
+
+#custom-logout {
+  padding-right: 20px;
+}
+
+#tray {
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+#network {
+  padding-left: 20px;
+}
+
+/* Specific module tweaks */
+#pulseaudio {
+
+}
+
+/* Critical and muted states */
+#temperature.critical,
+#pulseaudio.muted {
+  color: @color3; /* red-ish */
+  padding-top: 0;
+}
+
+/* Battery charging state */
+#battery.charging {
+    color: @color7; /* foreground */
+}
+
+/* Battery warning state */
+#battery.warning:not(.charging) {
+    color: @color0; /* dark background for contrast */
+}
+
+/* Battery critical state */
+#battery.critical:not(.charging) {
+    color: @color7; /* foreground */
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/* Blink animation for critical battery */
+@keyframes blink {
+    to {
+        background-color: @color7; /* foreground */
+        color: @color0; /* background */
+    }
+}

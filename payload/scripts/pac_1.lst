@@ -1,0 +1,70 @@
+# RyW CachyOS user-space dependencies (official repositories)
+# No GPU drivers, kernel packages, display manager, fonts, or CachyOS defaults.
+
+# Hyprland configuration and desktop shell dependencies
+hyprlock
+hypridle
+rofi
+swaync
+waybar
+quickshell
+kitty
+polkit-gnome
+libnotify
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-user-dirs
+xdg-utils
+wayland-protocols
+xorg-xwayland
+grim
+slurp
+wl-clipboard
+hyprland
+
+# Audio controls and media integration (uses existing CachyOS PipeWire stack)
+pamixer
+playerctl
+cava
+qt6-multimedia
+gst-plugin-pipewire
+
+# Device helpers used by the configuration (not drivers)
+brightnessctl
+udiskie
+udisks2
+upower
+
+# Terminal and command-line utilities used by the dotfiles
+fastfetch
+zsh
+starship
+eza
+duf
+fzf
+neovim
+jq
+imagemagick
+ffmpeg
+python
+python-pywal
+
+# Qt theming and audio plugins referenced by the existing setup
+qt6ct
+kvantum
+calf
+lsp-plugins-lv2
+
+# Regular applications
+firefox
+nemo
+gvfs
+gvfs-mtp
+tumbler
+file-roller
+mpv
+imv
+telegram-desktop
+discord
+steam

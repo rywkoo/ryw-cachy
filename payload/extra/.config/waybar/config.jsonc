@@ -1,0 +1,213 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 24,
+    "spacing": 5,
+
+    "modules-left": [ "custom/logout" ,"battery","clock", "group/utils"],
+    "modules-center": ["hyprland/workspaces"],
+    "modules-right": ["group/player", "group/notifications","group/wallpaper", "group/tray-drawer"],
+    "hyprland/workspaces": {
+        "format": "<span size='larger'>{icon}</span>",
+        "on-click": "activate",
+        "format-icons": {
+            "active": "\uf444",
+            "default": "\uf4c3"
+        },
+        "icon-size": 10,
+        "sort-by-number": true,
+        "persistent-workspaces": {
+            "1": [],
+            "2": [],
+            "3": [],
+            "4": [],
+            "5": []
+        }
+    },
+
+    "clock": {
+    "format": "{:%H:%M}",
+    "tooltip": true,
+    "tooltip-format": "{:%A, %d %B %Y}"
+    },
+
+    "wireplumber": {
+        "format": "\udb81\udd7e  {volume}%",
+        "max-volume": 100,
+        "scroll-step": 5
+    },
+
+    "battery": {
+        "bat": "BAT1",
+        "interval": 60,
+        "format": "{icon}  {capacity}%",
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+    },
+
+    "memory": {
+        "interval": 30,
+        "format": "\uf4bc  {used:0.1f}G"
+    },
+
+    "temperature": {
+        "format": "{temperatureC}°C"
+    },
+
+    "network": {
+        "format": "{essid}",
+        "format-ethernet": "Ethernet 󰟀",
+        "format-wifi": "{essid} {icon}",
+        "format-disconnected": "󱘖",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid}",
+        "tooltip-format-ethernet": "Ethernet Connected",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click": "qs ipc call connectivity toggle",
+    },
+
+    "bluetooth": {
+        "format": "\udb80\udcaf",
+        "format-disabled": "\udb80\udcb2",
+        "format-connected": "\udb80\udcb1",
+        "tooltip-format": "{controller_alias}",
+        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "on-click": "qs ipc call connectivity toggle",
+    },
+
+    "hyprland/language": {
+        "format": "{short}"
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 16,
+    "ignore": ["nm-applet", "Nm-applet", "NetworkManager"]
+
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "\udb80\udd76",
+            "deactivated": "\udb83\udfaa"
+        }
+    },
+
+    "custom/volume": {
+        "format": "",
+        "tooltip": true,
+        "tooltip-format": "Audio Mixer",
+        "on-click": "qs ipc call audiomixer toggle"
+    },
+
+    "custom/logout": {
+        "format": "⏻", 
+        "tooltip": true,
+        "tooltip-format": "Power",
+        "on-click": "qs ipc call power toggle"
+    },
+
+    "cava": {
+        "framerate": 60,
+        "bars": 8,
+        "method": "pipewire",
+        "autosens": 0,
+        "sensitivity": 3,
+        "bar_delimiter": 0,
+        "hide_on_silence": false,
+        "sleep_timer": 3,
+        "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+    },
+
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
+    },
+
+    "group/notifications": {
+        "orientation": "horizontal",
+        "modules": ["custom/notifications"],
+        "on-click": "qs ipc call notifications toggle"
+    },
+
+    "custom/notifications": {
+        "format": "",
+        "tooltip": true,
+        "tooltip-format": "Notification",
+        "on-click": "qs ipc call notifications toggle"
+    },
+    
+    "mpris": {
+        "format": "󰎆  {title}",
+        "format-paused": "{player_icon} {artist} - {title} (Paused)",
+        "player-icons": {
+            "default": "▶",
+            "spotify": "",
+            "firefox": "",
+            "vlc": "󰕼"
+        },
+        "status-icons": {
+            "playing": "",
+            "paused": ""
+        },
+        "max-length": 20,
+        "tooltip": true,
+
+        "on-click": "qs ipc call music toggle",
+        "on-click-middle": "true",
+        "on-click-right": "true",
+        "on-click-backward": "true",
+        "on-click-forward": "true"
+    },
+
+    "group/tray-drawer": {
+        "orientation": "horizontal",
+        "drawer": {
+        "transition-duration": 300,
+        "transition-left-to-right": false,
+        },
+        "modules": [
+        "custom/tray-icon",
+        "tray"
+        ]
+    },
+
+    "custom/tray-icon": {
+        "format": "",
+        "tooltip": false,
+        "on-click":""
+    },
+
+    "custom/wallpaper": {
+        "format": "",
+        "tooltip": false,
+        "on-click":"qs ipc call wallchange toggle"
+    },
+
+    "group/player": {
+        "orientation": "horizontal",
+        "modules": [
+        "mpris", 
+        "cava",
+        "custom/volume", 
+        "pulseaudio/slider"
+        ]
+    },
+
+    "group/utils": {
+        "orientation": "horizontal",
+        "modules": [
+        "network",
+        "bluetooth"
+        ]
+    },
+
+    "group/wallpaper": {
+        "orientation": "horizontal",
+        "modules": [
+        "custom/wallpaper"
+        ]
+    }
+}
